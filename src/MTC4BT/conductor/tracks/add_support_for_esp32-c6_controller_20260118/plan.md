@@ -7,4 +7,4 @@
   - [x] **Sub-task:** Set the `board` to `seeed_xiao_esp32c6`.
   - [x] **Sub-task:** Copy relevant build flags from another environment, ensuring S3/S6 specific flags are removed.
   - [x] **Sub-task:** Add a build flag to undefine `WIRED` to disable Ethernet support for this board.
-- [ ] **Task:** Conductor - User Manual Verification 'Phase 1: Board Configuration' (Protocol in workflow.md)
+- [x] **Task:** Conductor - User Manual Verification 'Phase 1: Board Configuration' (Protocol in workflow.md) [checkpoint: 1381388]
