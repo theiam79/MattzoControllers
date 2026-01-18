@@ -4,7 +4,7 @@
 
 The MTC4BT controller serves as a vital bridge, connecting Bluetooth Low Energy (BLE) model train components with the powerful Rocrail model railroad control software.
 
-The primary goal for future development is to **implement support for the Seeed Studio XIAO ESP32S3 Sense board as a train controller**, expanding the range of compatible hardware.
+The primary goal for future development is to **implement support for the Seeed Studio XIAO ESP32-C6 board as a train controller**, expanding the range of compatible hardware.
 
 ## Target Audience
 

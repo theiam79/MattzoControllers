@@ -7,6 +7,7 @@ This project is an embedded application developed for the Espressif 32 (ESP32) p
 - **Primary Language:** C++
 - **Framework:** Arduino
 - **Build & Dependency Management:** PlatformIO
+  - For ESP32-C6 support, the project uses a custom platform URL in `platformio.ini`: `https://github.com/pioarduino/platform-espressif32.git#develop`
 
 ## Core Libraries
 
