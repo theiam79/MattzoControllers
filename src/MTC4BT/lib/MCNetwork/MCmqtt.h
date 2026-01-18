@@ -1,9 +1,12 @@
 #pragma once
+#if defined(WIRED)
 #include "ETHClass2.h" //Is to use the modified ETHClass
 #define ETH ETH2
+#endif
 #include <ArduinoOTA.h>
 #include <PubSubClient.h>
 #include <SPI.h>
+#include <WiFiClient.h>
 
 
 #define MQTT_COMMANDTOPIC "rocrail/service/command"

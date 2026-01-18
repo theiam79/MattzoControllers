@@ -40,7 +40,7 @@ void BLEHubScanner::StartDiscovery(std::vector<BLEHub *> &hubs, const uint32_t s
 	// Set the callback we want to use to be informed when we have detected a new device.
 	if (_advertisedDeviceCallback == nullptr) {
 		_advertisedDeviceCallback = new BLEDeviceCallbacks(hubs);
-		_scanner->setAdvertisedDeviceCallbacks(_advertisedDeviceCallback, false);
+		_scanner->setScanCallbacks(_advertisedDeviceCallback);
 	}
 
 	_scanner->start(scanDurationInSeconds, false);

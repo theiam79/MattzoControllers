@@ -146,7 +146,7 @@ bool BLEHub::Connect(const uint8_t watchdogTimeOutInTensOfSeconds)
 	log4MC::vlogf(LOG_INFO, "BLE : Connecting to hub '%s'...", _config->DeviceAddress->toString().c_str());
 
 	/** Check if we have a client we should reuse first **/
-	if (NimBLEDevice::getClientListSize()) {
+	if (NimBLEDevice::getCreatedClientCount()) {
 		/** Special case when we already know this device, we send false as the
 		 *  second argument in connect() to prevent refreshing the service database.
 		 *  This saves considerable time and power.
@@ -172,7 +172,7 @@ bool BLEHub::Connect(const uint8_t watchdogTimeOutInTensOfSeconds)
 
 	/** No client to reuse? Create a new one. */
 	if (!_hub) {
-		if (NimBLEDevice::getClientListSize() >= NIMBLE_MAX_CONNECTIONS) {
+		if (NimBLEDevice::getCreatedClientCount() >= NIMBLE_MAX_CONNECTIONS) {
 			log4MC::warn("BLE : Max clients reached - no more connections available.");
 			_isDiscovered = false;
 			return false;

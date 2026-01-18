@@ -1,3 +1,4 @@
+#ifdef WIRED
 /*
  ETH.h - espre ETH PHY support.
  Based on WiFi.h from Ardiono WiFi shield library.
@@ -217,3 +218,4 @@ class ETHClass2 {
 extern ETHClass2 ETH2;
 
 #endif /* _ETH_H_ */
+#endif /* WIRED */

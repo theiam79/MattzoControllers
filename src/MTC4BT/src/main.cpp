@@ -1,4 +1,6 @@
 #include <Arduino.h>
+#include <WiFi.h>
+#include <WiFiClient.h>
 
 #include "MCJsonConfig.h"
 #include "MCmqtt.h"
@@ -65,7 +67,7 @@ boolean reconnect()
  */
 
 // WARNING: This function is called from a separate FreeRTOS task (thread)!
-void WiFiEvent(WiFiEvent_t event)
+void WiFiEvent(arduino_event_id_t event)
 {
 	log4MC::vlogf(LOG_DEBUG, "[WiFi-event] event: %d\n", event);
 
@@ -137,6 +139,7 @@ void WiFiEvent(WiFiEvent_t event)
 	case ARDUINO_EVENT_WIFI_STA_GOT_IP6:
 		log4MC::debug("STA IPv6 is preferred");
 		break;
+#ifdef WIRED
 	case ARDUINO_EVENT_ETH_GOT_IP6:
 		log4MC::debug("Ethernet IPv6 is preferred");
 		break;
@@ -160,6 +163,7 @@ void WiFiEvent(WiFiEvent_t event)
 		Serial.println(ETH2.localIP());
 		gotConnection = true;
 		break;
+#endif
 	default:
 		log4MC::debug("Unknown event");
 		break;
@@ -167,7 +171,7 @@ void WiFiEvent(WiFiEvent_t event)
 }
 
 // WARNING: This function is called from a separate FreeRTOS task (thread)!
-void WiFiGotIP(WiFiEvent_t event, WiFiEventInfo_t info)
+void WiFiGotIP(arduino_event_id_t event, arduino_event_info_t info)
 {
 	Serial.println("WiFi connected");
 	Serial.println("IP address: ");
@@ -177,7 +181,8 @@ void WiFiGotIP(WiFiEvent_t event, WiFiEventInfo_t info)
 	gotConnection = true;
 }
 
-void ETHGotIP(WiFiEvent_t event, WiFiEventInfo_t info)
+#ifdef WIRED
+void ETHGotIP(arduino_event_id_t event, arduino_event_info_t info)
 {
 	Serial.println("ETH connected");
 	Serial.println("IP address: ");
@@ -187,6 +192,7 @@ void ETHGotIP(WiFiEvent_t event, WiFiEventInfo_t info)
 	gotConnection = true;
 	log4MC::wifiIsConnected(true);
 }
+#endif
 
 /******************************************************************************************************************************
  * Rest of the code
@@ -269,19 +275,23 @@ void setup()
 	// Examples of different ways to register wifi events;
 	// these handlers will be called from another thread.
 	WiFi.onEvent(WiFiEvent);
-	WiFi.onEvent(WiFiGotIP, WiFiEvent_t::ARDUINO_EVENT_WIFI_STA_GOT_IP);
-	WiFi.onEvent(ETHGotIP, WiFiEvent_t::ARDUINO_EVENT_ETH_GOT_IP);
-	WiFiEventId_t eventID = WiFi.onEvent(
-		[](WiFiEvent_t event, WiFiEventInfo_t info) {
+	WiFi.onEvent(WiFiGotIP, ARDUINO_EVENT_WIFI_STA_GOT_IP);
+#ifdef WIRED
+	WiFi.onEvent(ETHGotIP, ARDUINO_EVENT_ETH_GOT_IP);
+#endif
+	auto eventID = WiFi.onEvent(
+		[](arduino_event_id_t event, arduino_event_info_t info) {
 			Serial.print("WiFi lost connection. Reason: ");
 			Serial.println(info.wifi_sta_disconnected.reason);
 		},
-		WiFiEvent_t::ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
-	WiFiEventId_t eventID2 = WiFi.onEvent(
-		[](WiFiEvent_t event, WiFiEventInfo_t info) {
+		ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+#ifdef WIRED
+	auto eventID2 = WiFi.onEvent(
+		[](arduino_event_id_t event, arduino_event_info_t info) {
 			Serial.println("ETH lost connection.");
 		},
-		WiFiEvent_t::ARDUINO_EVENT_ETH_DISCONNECTED);
+		ARDUINO_EVENT_ETH_DISCONNECTED);
+#endif
 	// Remove WiFi event
 	log4MC::vlogf(LOG_INFO, "setup: WiFi Event ID: %d", eventID);
 

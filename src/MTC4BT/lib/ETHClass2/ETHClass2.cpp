@@ -1,3 +1,4 @@
+#ifdef WIRED
 /*
  ETH.h - espre ETH PHY support.
  Based on WiFi.h from Arduino WiFi shield library.
@@ -1063,3 +1064,4 @@ void ETHClass2::printInfo(Print &out)
 }
 
 ETHClass2 ETH2;
+#endif /* WIRED */

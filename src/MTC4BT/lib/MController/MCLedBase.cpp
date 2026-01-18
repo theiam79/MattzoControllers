@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include "esp32-hal-ledc.h"
 
 #include "MCLed.h"
 
@@ -29,18 +30,15 @@ void MCLedBase::SetCurrentPwrPerc(int16_t pwrPerc)
 	//     digitalWrite(_pin, _inverted ? HIGH : LOW);
 	// }
 
-	ledcWrite(_pwmChannel, mapPwrPercToRaw(pwrPerc));
+	ledcWrite(_pin, mapPwrPercToRaw(pwrPerc));
 }
 
 void MCLedBase::init()
 {
 	pinMode(_pin, OUTPUT);
 
-	// Initialize channel.
-	ledcSetup(_pwmChannel, freq, resolution_bits);
-
 	// Attach pin to channel.
-	ledcAttachPin(_pin, _pwmChannel);
+	ledcAttach(_pin, freq, resolution_bits);
 
 	// Initialize the pin so it's off.
 	digitalWrite(_pin, _inverted ? HIGH : LOW);
