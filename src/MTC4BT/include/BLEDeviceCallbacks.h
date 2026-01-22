@@ -10,6 +10,7 @@ class BLEDeviceCallbacks : public BLEAdvertisedDeviceCallbacks
 
   private:
 	void onResult(NimBLEAdvertisedDevice *advertisedDevice);
+	void onDiscovered(NimBLEAdvertisedDevice* advertisedDevice);
 
 	std::vector<BLEHub *> _hubs;
 };

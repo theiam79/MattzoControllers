@@ -13,7 +13,7 @@ BLEHubScanner::BLEHubScanner()
 
 	// Configure BLE scanner.
 	_scanner = NimBLEDevice::getScan();
-	// _scanner->setActiveScan(true);   // Set active scanning, this will get more data from the advertiser.
+	_scanner->setActiveScan(true);   // Set active scanning, this will get more data from the advertiser.
 	// _scanner->setInterval(97);       // How often the scan occurs / switches channels; in milliseconds.
 	// _scanner->setWindow(37);         // How long to scan during the interval; in milliseconds.
 	// _scanner->setMaxResults(20);     // The number of results to limit storage to (0 = do not store the scan results, use callback only).
@@ -43,9 +43,22 @@ void BLEHubScanner::StartDiscovery(std::vector<BLEHub *> &hubs, const uint32_t s
 		_scanner->setScanCallbacks(_advertisedDeviceCallback);
 	}
 
-	_scanner->start(scanDurationInSeconds, false);
+	// Start a non-blocking scan (duration 0).
+	// We will manually stop it after a delay.
+	if (!_scanner->start(0, false)) {
+		log4MC::error("BLE : Failed to start non-blocking BLE scan.");
+		_isDiscovering = false;
+		return;
+	}
 
-	log4MC::vlogf(LOG_INFO, "BLE : Scanning for %u hub(s) aborted.", hubs.size());
+	// Let the scan run for the specified duration.
+	// The user has confirmed the duration variable is in milliseconds.
+	delay(scanDurationInSeconds);
+
+	// Stop the scan.
+	_scanner->stop();
+
+	log4MC::vlogf(LOG_INFO, "BLE : Scan completed.", hubs.size());
 
 	// Discovery stopped.
 	_isDiscovering = false;
