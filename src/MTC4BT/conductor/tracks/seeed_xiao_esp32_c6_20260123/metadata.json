@@ -1,0 +1,8 @@
+{
+"track_id": "seeed_xiao_esp32_c6_20260123",
+"type": "feature",
+"status": "new",
+"created_at": "2026-01-23T12:00:00Z",
+"updated_at": "2026-01-23T12:00:00Z",
+"description": "Investigate and implement support for a new board - the seeed xiao esp32-c6"
+}
