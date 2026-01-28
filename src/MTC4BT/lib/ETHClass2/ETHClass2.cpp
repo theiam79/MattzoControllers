@@ -1,3 +1,4 @@
+#ifndef ARDUINO_XIAO_ESP32C6
 /*
  ETH.h - espre ETH PHY support.
  Based on WiFi.h from Arduino WiFi shield library.
@@ -384,7 +385,7 @@ bool ETHClass2::beginSPI(eth_phy_type_t type, uint8_t phy_addr, int cs, int irq,
     //     if(!perimanClearPinBus(_pin_irq)){ return false; }
     // }
     // if(_pin_sck != -1){
-    //     if(!perimanClearPinBus(_pin_sck)){ return false; }
+    //     if(!perimanClearPinBus(_pin_sck)){ return. false; }
     // }
     // if(_pin_miso != -1){
     //     if(!perimanClearPinBus(_pin_miso)){ return false; }
@@ -1063,3 +1064,4 @@ void ETHClass2::printInfo(Print &out)
 }
 
 ETHClass2 ETH2;
+#endif /* ARDUINO_XIAO_ESP32C6 */

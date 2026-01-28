@@ -1,8 +1,20 @@
 #pragma once
 
 #include <Arduino.h>
+#ifndef ARDUINO_XIAO_ESP32C6
 #include <Syslog.h>	 // Syslog library.
 #include <WiFiUdp.h> // UDP library required for Syslog.
+#else
+#define LOG_EMERG 0
+#define LOG_ALERT 1
+#define LOG_CRIT 2
+#define LOG_ERR 3
+#define LOG_WARNING 4
+#define LOG_NOTICE 5
+#define LOG_INFO 6
+#define LOG_DEBUG 7
+#define LOG_MASK(level) (1 << (level))
+#endif
 
 #include "MCLoggingConfiguration.h"
 
@@ -42,7 +54,9 @@ class log4MC
 	static MCLoggingConfiguration *_config;
 	static bool _connected;
 	static uint8_t _priMask;
+#ifndef ARDUINO_XIAO_ESP32C6
 	static WiFiUDP _udpClient;
 	static Syslog syslog;
+#endif
 	static unsigned int lineNo;
 };

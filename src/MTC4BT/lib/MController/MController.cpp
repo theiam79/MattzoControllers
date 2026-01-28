@@ -135,11 +135,19 @@ void MController::initChannelControllers()
 	// TODO: This method should be made more robust to prevent config errors, like configuring the same channel twice.
 
 	for (int i = 0; i < _config->EspPins.size(); i++) {
+#ifdef ARDUINO_XIAO_ESP32C6
+		if (i >= 6) {
+			// There are only 6 PWM channels available on the ESP32-C6, so we must ignore the rest.
+			log4MC::warn("CTRL: Local channel initialization failed (too many ESP pins configured, max. is 6 for ESP32-C6)!");
+			break;
+		}
+#else
 		if (i >= 16) {
 			// There are only 16 PWM channels available, so we must ignore the rest.
 			log4MC::warn("CTRL: Local channel initialization failed (too many ESP pins configured, max. is 16)!");
 			break;
 		}
+#endif
 
 		MCChannelConfig *espPinConfig = _config->EspPins.at(i);
 		if (espPinConfig->GetAttachedDeviceType() == DeviceType::Light) {

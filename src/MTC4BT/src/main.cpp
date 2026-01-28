@@ -22,6 +22,10 @@ MTC4BTConfiguration *controllerConfig;
 #define CONTROLLER_CONFIG_FILE "/controller_config.json"
 #define LOOKUPTABLE_CONFIG_FILE "/lookuptable_config.json"
 
+#ifdef ARDUINO_XIAO_ESP32C6
+#include <WiFi.h>
+#include <WiFiClient.h>
+#endif
 WiFiClient wifiClient;
 PubSubClient client(wifiClient);
 bool gotConnection = false;
@@ -64,129 +68,7 @@ boolean reconnect()
  *
  */
 
-// WARNING: This function is called from a separate FreeRTOS task (thread)!
-void WiFiEvent(WiFiEvent_t event)
-{
-	log4MC::vlogf(LOG_DEBUG, "[WiFi-event] event: %d\n", event);
 
-	switch (event) {
-	case ARDUINO_EVENT_WIFI_READY:
-		log4MC::debug("WiFi interface ready");
-		break;
-	case ARDUINO_EVENT_WIFI_SCAN_DONE:
-		log4MC::debug("Completed scan for access points");
-		break;
-	case ARDUINO_EVENT_WIFI_STA_START:
-		log4MC::debug("WiFi client started");
-		break;
-	case ARDUINO_EVENT_WIFI_STA_STOP:
-		log4MC::debug("WiFi clients stopped");
-		break;
-	case ARDUINO_EVENT_WIFI_STA_CONNECTED:
-		log4MC::debug("Connected to access point");
-		break;
-	case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
-		log4MC::debug("Disconnected from WiFi access point");
-		gotConnection = false;
-		log4MC::wifiIsConnected(false);
-		break;
-	case ARDUINO_EVENT_WIFI_STA_AUTHMODE_CHANGE:
-		log4MC::debug("Authentication mode of access point has changed");
-		break;
-	case ARDUINO_EVENT_WIFI_STA_GOT_IP:
-		Serial.print("Obtained WiFi IP address: ");
-		Serial.println(WiFi.localIP());
-		gotConnection = true;
-		break;
-	case ARDUINO_EVENT_WIFI_STA_LOST_IP:
-		log4MC::debug("Lost IP address and IP address is reset to 0");
-		break;
-	case ARDUINO_EVENT_WPS_ER_SUCCESS:
-		log4MC::debug("WiFi Protected Setup (WPS): succeeded in enrollee mode");
-		break;
-	case ARDUINO_EVENT_WPS_ER_FAILED:
-		log4MC::debug("WiFi Protected Setup (WPS): failed in enrollee mode");
-		break;
-	case ARDUINO_EVENT_WPS_ER_TIMEOUT:
-		log4MC::debug("WiFi Protected Setup (WPS): timeout in enrollee mode");
-		break;
-	case ARDUINO_EVENT_WPS_ER_PIN:
-		log4MC::debug("WiFi Protected Setup (WPS): pin code in enrollee mode");
-		break;
-	case ARDUINO_EVENT_WIFI_AP_START:
-		log4MC::debug("WiFi access point started");
-		break;
-	case ARDUINO_EVENT_WIFI_AP_STOP:
-		log4MC::debug("WiFi access point  stopped");
-		break;
-	case ARDUINO_EVENT_WIFI_AP_STACONNECTED:
-		log4MC::debug("Client connected");
-		break;
-	case ARDUINO_EVENT_WIFI_AP_STADISCONNECTED:
-		log4MC::debug("Client disconnected");
-		break;
-	case ARDUINO_EVENT_WIFI_AP_STAIPASSIGNED:
-		log4MC::debug("Assigned IP address to client");
-		break;
-	case ARDUINO_EVENT_WIFI_AP_PROBEREQRECVED:
-		log4MC::debug("Received probe request");
-		break;
-	case ARDUINO_EVENT_WIFI_AP_GOT_IP6:
-		log4MC::debug("AP IPv6 is preferred");
-		break;
-	case ARDUINO_EVENT_WIFI_STA_GOT_IP6:
-		log4MC::debug("STA IPv6 is preferred");
-		break;
-	case ARDUINO_EVENT_ETH_GOT_IP6:
-		log4MC::debug("Ethernet IPv6 is preferred");
-		break;
-	case ARDUINO_EVENT_ETH_START:
-		log4MC::debug("Ethernet started");
-		ETH2.setHostname(networkConfig->hostname.c_str());
-		break;
-	case ARDUINO_EVENT_ETH_STOP:
-		log4MC::debug("Ethernet stopped");
-		break;
-	case ARDUINO_EVENT_ETH_CONNECTED:
-		log4MC::debug("Ethernet connected");
-		break;
-	case ARDUINO_EVENT_ETH_DISCONNECTED:
-		log4MC::debug("Ethernet disconnected");
-		gotConnection = false;
-		log4MC::wifiIsConnected(false);
-		break;
-	case ARDUINO_EVENT_ETH_GOT_IP:
-		Serial.print("Obtained ETH IP address: ");
-		Serial.println(ETH2.localIP());
-		gotConnection = true;
-		break;
-	default:
-		log4MC::debug("Unknown event");
-		break;
-	}
-}
-
-// WARNING: This function is called from a separate FreeRTOS task (thread)!
-void WiFiGotIP(WiFiEvent_t event, WiFiEventInfo_t info)
-{
-	Serial.println("WiFi connected");
-	Serial.println("IP address: ");
-	Serial.println(IPAddress(info.got_ip.ip_info.ip.addr));
-	Serial.printf(" MAC Address: %s\n", WiFi.macAddress().c_str());
-	log4MC::wifiIsConnected(true);
-	gotConnection = true;
-}
-
-void ETHGotIP(WiFiEvent_t event, WiFiEventInfo_t info)
-{
-	Serial.println("ETH connected");
-	Serial.println("IP address: ");
-	Serial.println(IPAddress(info.got_ip.ip_info.ip.addr));
-	Serial.printf(" MAC Address: %s\n", ETH.macAddress().c_str());
-
-	gotConnection = true;
-	log4MC::wifiIsConnected(true);
-}
 
 /******************************************************************************************************************************
  * Rest of the code
@@ -266,8 +148,22 @@ void setup()
 	WiFi.disconnect(true);
 	delay(1000);
 
-	// Examples of different ways to register wifi events;
 	// these handlers will be called from another thread.
+#ifdef ARDUINO_XIAO_ESP32C6
+	WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info){
+		Serial.println("WiFi connected");
+		Serial.println("IP address: ");
+		Serial.println(WiFi.localIP());
+		gotConnection = true;
+		log4MC::wifiIsConnected(true);
+	}, ARDUINO_EVENT_WIFI_STA_GOT_IP);
+	WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info){
+		Serial.print("WiFi lost connection. Reason: ");
+		Serial.println(info.wifi_sta_disconnected.reason);
+		gotConnection = false;
+		log4MC::wifiIsConnected(false);
+	}, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+#else
 	WiFi.onEvent(WiFiEvent);
 	WiFi.onEvent(WiFiGotIP, WiFiEvent_t::ARDUINO_EVENT_WIFI_STA_GOT_IP);
 	WiFi.onEvent(ETHGotIP, WiFiEvent_t::ARDUINO_EVENT_ETH_GOT_IP);
@@ -284,6 +180,7 @@ void setup()
 		WiFiEvent_t::ARDUINO_EVENT_ETH_DISCONNECTED);
 	// Remove WiFi event
 	log4MC::vlogf(LOG_INFO, "setup: WiFi Event ID: %d", eventID);
+#endif
 
 	WiFi.disconnect(true);
 	WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE, INADDR_NONE);
@@ -299,6 +196,7 @@ void setup()
 	}
 #endif
 
+#ifndef ARDUINO_XIAO_ESP32C6
 #ifdef WIRED
 	else if (networkConfig->networkType == "wired") {
 		// the old wired interface, using those pin numbers
@@ -316,6 +214,7 @@ void setup()
 			log4MC::error(" \"wired\" hardware fault, or cable problem... cannot continue.");
 		}
 	}
+#endif
 #endif
 
 	log4MC::info("Wait for WiFi/ETH... ");

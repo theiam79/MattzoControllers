@@ -9,7 +9,7 @@
 
 ## Phase 2: Adaptation and Pin Mapping
 
-- [ ] **Task:** Write Tests: Create a test suite to verify the correct pin mapping and hardware abstraction for the XIAO ESP32-C6.
+- [~] **Task:** Write Tests: Create a test suite to verify the correct pin mapping and hardware abstraction for the XIAO ESP32-C6.
 - [ ] **Task:** Implement Feature: Abstract all hardware-specific pin definitions. Create a new board-specific configuration file or use conditional compilation (`#ifdef`) to manage the pinout for the XIAO ESP32-C6.
 - [ ] **Task:** Update status LED configurations to match the new board's pinout.
 - [ ] **Task:** Resolve any compilation errors that arise from hardware-specific differences.

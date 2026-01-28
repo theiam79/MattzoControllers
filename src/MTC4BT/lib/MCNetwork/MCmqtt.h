@@ -1,6 +1,11 @@
 #pragma once
+#ifdef ARDUINO_XIAO_ESP32C6
+#include <WiFi.h>
+#include <WiFiClient.h>
+#else
 #include "ETHClass2.h" //Is to use the modified ETHClass
 #define ETH ETH2
+#endif
 #include <ArduinoOTA.h>
 #include <PubSubClient.h>
 #include <SPI.h>

@@ -4,6 +4,7 @@ void log4MC::Setup(const char *hostName, MCLoggingConfiguration *config)
 {
 	_config = config;
 
+#ifndef ARDUINO_XIAO_ESP32C6
 	if (_config->SysLog->Enabled) {
 		Serial.print("Syslog: Server: ");
 		Serial.print(config->SysLog->ServerAddress.c_str());
@@ -24,6 +25,7 @@ void log4MC::Setup(const char *hostName, MCLoggingConfiguration *config)
 
 		_priMask = config->mask;
 	}
+#endif
 
 	info("Logging: Configured.");
 }
@@ -35,9 +37,11 @@ void log4MC::wifiIsConnected(bool connected)
 
 void log4MC::logMessage(uint8_t level, char *message)
 {
+#ifndef ARDUINO_XIAO_ESP32C6
 	if (_connected && _config->SysLog->Enabled) {
 		syslog.log(level, message);
 	}
+#endif
 
 	if (_config->Serial->Enabled && level <= _config->Serial->min_level) {
 		Serial.println(message);
@@ -47,9 +51,11 @@ void log4MC::logMessage(uint8_t level, char *message)
 void log4MC::setLogMask(uint8_t priMask)
 {
 	_priMask = priMask;
+#ifndef ARDUINO_XIAO_ESP32C6
 	if (_config->SysLog->Enabled) {
 		syslog.logMask(_priMask);
 	}
+#endif
 }
 
 uint8_t log4MC::getLogMask()
@@ -165,6 +171,8 @@ const char *log4MC::levelToText(int level)
 MCLoggingConfiguration *log4MC::_config;
 bool log4MC::_connected = false;
 uint8_t log4MC::_priMask = LOG_MASK(LOG_INFO) | LOG_MASK(LOG_DEBUG) | LOG_MASK(LOG_WARNING) | LOG_MASK(LOG_ERR) | LOG_MASK(LOG_CRIT);
+#ifndef ARDUINO_XIAO_ESP32C6
 WiFiUDP log4MC::_udpClient;
 Syslog log4MC::syslog(_udpClient, SYSLOG_PROTO_IETF);
+#endif
 unsigned int log4MC::lineNo = 0;
