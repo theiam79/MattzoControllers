@@ -1,6 +1,6 @@
 # Implementation Plan: Support for seeed xiao esp32-c6
 
-## Phase 1: Investigation and Initial Setup
+## Phase 1: Investigation and Initial Setup [checkpoint: 523a130]
 
 - [x] **Task:** Research the Seeed Studio XIAO ESP32-C6 board to understand its specifications, pinout, and PlatformIO configuration requirements.
 - [x] **Task:** Create a new environment in `platformio.ini` for the `seeed_xiao_esp32c6`. This will involve setting the correct `board`, `platform`, and `framework` values. [c93da40]
